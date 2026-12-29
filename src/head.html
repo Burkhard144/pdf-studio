@@ -296,5 +296,11 @@ body:not(.light) .card .grip{background:rgba(30,60,130,.8);border-color:rgba(150
 body.navOn .toast{bottom:calc(86px + env(safe-area-inset-bottom))}
 body.light #fieldNav{background:linear-gradient(180deg,#ffffff,#e8f6ff)}
 body:not(.light) #fieldNav{background:linear-gradient(180deg,#244a92,#172f63)}
+.hdl.rw{right:-15px;top:50%;margin-top:-13px;cursor:ew-resize}
+.hdl.rh{left:50%;bottom:-15px;margin-left:-13px;cursor:ns-resize}
+/* Hinweis, dass die Werkzeugleiste seitlich weitergeht */
+#tools{scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+#tools.atEnd{-webkit-mask-image:none;mask-image:none}
+#sigW{width:130px;accent-color:#1F7FDB}
 </style>
 </head>

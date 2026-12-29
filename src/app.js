@@ -454,6 +454,11 @@ function makeObjEl(p, o) {
     const dl = document.createElement('div'); dl.className = 'hdl dl'; dl.textContent = '✕';
     dl.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); deleteObj(p, o); });
     el.append(rs, dl);
+    if (o.type === 'image') {
+      const rw = document.createElement('div'); rw.className = 'hdl rw'; rw.textContent = '↔'; rw.title = 'Breite'; rw.addEventListener('pointerdown', e => startDrag(e, p, o, 'rw'));
+      const rh = document.createElement('div'); rh.className = 'hdl rh'; rh.textContent = '↕'; rh.title = 'Höhe'; rh.addEventListener('pointerdown', e => startDrag(e, p, o, 'rh'));
+      el.append(rw, rh);
+    }
     if (o.type === 'text' || o.type === 'field') { const mv = document.createElement('div'); mv.className = 'hdl mv'; mv.textContent = '✥'; mv.addEventListener('pointerdown', e => startDrag(e, p, o, 'move')); el.appendChild(mv); }
   }
   el.addEventListener('pointerdown', e => onObjDown(e, p, o, el));
@@ -496,6 +501,9 @@ function startDrag(e, p, o, mode, tapToEdit) {
     if (!pushed) { pushUndo(); pushed = true; } moved = true;
     const el = $(`.obj[data-id="${o.id}"]`); if (!el) return;
     if (mode === 'move') { o.x = st.x + dx; o.y = st.y + dy; el.style.left = o.x * z + 'px'; el.style.top = o.y * z + 'px'; }
+    else if (mode === 'rw') { o.w = Math.max(8, st.w + dx); el.style.width = o.w * z + 'px'; }
+    else if (mode === 'rh') { o.h = Math.max(6, st.h + dy); el.style.height = o.h * z + 'px'; }
+    else if (o.type === 'image' && o.sig) { o.w = Math.max(8, st.w + dx); o.h = Math.max(6, st.h + dy); el.style.width = o.w * z + 'px'; el.style.height = o.h * z + 'px'; }
     else if (o.type === 'image') { o.w = Math.max(8, st.w + dx); o.h = o.w * st.h / st.w; el.style.width = o.w * z + 'px'; el.style.height = o.h * z + 'px'; }
     else if (o.type === 'rect' || o.type === 'field') { o.w = Math.max(3, st.w + dx); o.h = Math.max(3, st.h + dy); el.style.width = o.w * z + 'px'; el.style.height = o.h * z + 'px'; }
     else if (o.type === 'text') { o.auto = false; o.w = Math.max(15, st.w + dx); el.style.width = o.w * z + 'px'; el.style.whiteSpace = 'pre-wrap'; el.style.wordBreak = 'break-word'; }
@@ -592,7 +600,7 @@ function updPropbar() {
   if (textCtx) { $('#pbFont').value = src.font; $('#pbSize').value = src.size; $('#pbColor').value = src.color; $('#pbBold').classList.toggle('on', !!src.bold); $('#pbItalic').classList.toggle('on', !!src.italic); }
   if (isText && o.cover) $('#pbCover').value = o.cover.color;
   if (isRect) $('#pbFill').value = o.color;
-  $('#pbHint').textContent = isField ? 'Feld: tippen zum Ausfüllen · ✥ verschieben · ⤡ Größe' : isImg ? 'Ziehen zum Verschieben, ⤡ zum Skalieren' : isRect ? 'Abdeckung: Farbe wählen oder ziehen' : isText ? 'Tippen zum Schreiben, ✥ verschieben, ⤡ Breite' : '';
+  $('#pbHint').textContent = isField ? 'Feld: tippen zum Ausfüllen · ✥ verschieben · ⤡ Größe' : isImg && o.sig ? 'Unterschrift: ziehen = verschieben · ⤡ frei · ↔ Breite · ↕ Höhe' : isImg ? 'Ziehen = verschieben · ⤡ proportional · ↔ Breite · ↕ Höhe' : isRect ? 'Abdeckung: Farbe wählen oder ziehen' : isText ? 'Tippen zum Schreiben, ✥ verschieben, ⤡ Breite' : '';
 }
 function applyProp(fn) {
   const [p, o] = S.sel ? findObj(S.sel) : [null, null];
@@ -843,9 +851,12 @@ function sigToImage() {
 function placeSignature(s) {
   const p = currentPage() || S.pages[0]; if (!p) return;
   let w = Math.min(170, p.w * 0.4), h = w * s.h / s.w; if (h > 90) { h = 90; w = h * s.w / s.h; }
-  pushUndo(); const o = { id: nid(), type: 'image', src: s.src, x: p.w - w - 60, y: p.h - h - 110, w, h, sig: true };
+  let cx = p.w / 2, cy = p.h * 0.75;
+  try { const r = R.get(p.id).box.getBoundingClientRect(), sc = $('#editScroller').getBoundingClientRect();
+    cx = ((Math.max(r.left, sc.left) + Math.min(r.right, sc.right)) / 2 - r.left) / S.zoom; cy = ((Math.max(r.top, sc.top) + Math.min(r.bottom, sc.bottom)) / 2 - r.top) / S.zoom; } catch (e) { }
+  pushUndo(); const o = { id: nid(), type: 'image', src: s.src, x: clamp(cx - w / 2, 0, p.w - w), y: clamp(cy - h / 2, 0, p.h - h), w, h, sig: true };
   p.objs.push(o); setTool('select', true); renderOverlay(p); select(o.id); refreshThumbs(); scrollToPage(p);
-  toast('Unterschrift eingefügt – an die richtige Stelle ziehen');
+  toast('Unterschrift eingefügt – ziehen zum Verschieben, ↔ ↕ ⤡ zum Anpassen', 3500);
 }
 function initSig() {
   const cv = $('#sigCanvas');
@@ -1827,6 +1838,7 @@ function init() {
   document.addEventListener('dragover', e => e.preventDefault());
   document.addEventListener('drop', e => { e.preventDefault(); dc = 0; document.body.classList.remove('dragover'); if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files); });
   initFieldNav();
+  { const tb = $('#tools'); const upd = () => tb.classList.toggle('atEnd', tb.scrollLeft + tb.clientWidth >= tb.scrollWidth - 4); tb.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd); setTimeout(upd, 300); }
   $('#pbMulti').onclick = () => applyProp(o => { if (o.type === 'field') o.multi = !o.multi; });
   initPinch($('#editScroller'), () => S.pages.length ? $('#pagesWrap') : null, () => S.zoom, z => { S.zoom = clamp(z, 0.25, 4); updZoomLbl(); renderAll(); return $('#pagesWrap'); });
   initPinch($('#docScroller'), () => $('#docPage'), () => S.docZoom, setDocZoom);
