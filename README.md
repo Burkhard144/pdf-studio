@@ -15,9 +15,13 @@ PDF-Editor als Web-App (läuft im Browser, auf dem Handy installierbar).
 
 | Datei | Inhalt |
 |---|---|
-| `index.html` | Die fertige App (wird von Vercel ausgeliefert) |
+| `index.html` | Die fertige App (wird über GitHub Pages ausgeliefert) |
 | `sw.js`, `manifest.webmanifest` | Installation als App, Offline-Start, „Teilen“-Menü |
 | `icon*.png`, `icon.svg`, `apple-touch-icon.png`, `favicon-32.png` | App-Symbole |
 | `src/` | Quelltext: `head.html` (Gestaltung), `body.html` (Oberfläche), `app.js` (Programm), `fonts.js` (eingebettete Schriften) |
 
 Nach Änderungen in `src/` mit `sh src/build.sh` die `index.html` neu erzeugen.
+
+## Online-Adresse
+
+Über GitHub Pages: https://burkhard144.github.io/pdf-studio/

@@ -1,21 +1,21 @@
 {
-  "id": "/",
+  "id": "./",
   "name": "PDF Studio",
   "short_name": "PDF Studio",
   "description": "PDF bearbeiten, unterschreiben und umwandeln",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f2faff",
   "theme_color": "#d6eeff",
   "lang": "de",
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "share_target": {
-    "action": "/share",
+    "action": "share",
     "method": "POST",
     "enctype": "multipart/form-data",
     "params": {
@@ -30,7 +30,7 @@
     }
   },
   "file_handlers": [
-    { "action": "/", "accept": {
+    { "action": "./", "accept": {
       "application/pdf": [".pdf"],
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
       "image/*": [".jpg", ".jpeg", ".png", ".gif", ".tif", ".tiff"]

@@ -1820,7 +1820,7 @@ window.addEventListener('resize', () => { clearTimeout(window.__rz); window.__rz
 /* ================= Installierte App: Teilen / Dateien öffnen ================= */
 (async () => {
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && window.self === window.top) {
-    try { await navigator.serviceWorker.register('/sw.js', { scope: '/' }); } catch (e) { }
+    try { await navigator.serviceWorker.register('sw.js', { scope: './' }); } catch (e) { }
   }
   if ('launchQueue' in window) {
     try { window.launchQueue.setConsumer(async p => { if (!p.files || !p.files.length) return; const fs = await Promise.all(p.files.map(h => h.getFile())); handleFiles(fs); }); } catch (e) { }

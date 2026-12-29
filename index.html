@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>PDF Studio</title>
-<link rel="icon" type="image/svg+xml" href="/icon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#d6eeff">
 <meta name="description" content="PDF bearbeiten, unterschreiben, Seiten sortieren, Word/Excel/OpenOffice/TXT in PDF umwandeln.">
 
@@ -2281,7 +2281,7 @@ window.addEventListener('resize', () => { clearTimeout(window.__rz); window.__rz
 /* ================= Installierte App: Teilen / Dateien öffnen ================= */
 (async () => {
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && window.self === window.top) {
-    try { await navigator.serviceWorker.register('/sw.js', { scope: '/' }); } catch (e) { }
+    try { await navigator.serviceWorker.register('sw.js', { scope: './' }); } catch (e) { }
   }
   if ('launchQueue' in window) {
     try { window.launchQueue.setConsumer(async p => { if (!p.files || !p.files.length) return; const fs = await Promise.all(p.files.map(h => h.getFile())); handleFiles(fs); }); } catch (e) { }
