@@ -22,6 +22,16 @@ PDF-Editor als Web-App (läuft im Browser, auf dem Handy installierbar).
 
 Nach Änderungen in `src/` mit `sh src/build.sh` die `index.html` neu erzeugen.
 
+## Android-App (APK)
+
+Bei jeder Änderung auf `main` baut GitHub die App neu (Aktionen → „Android-APK bauen“).
+
+**Download der neuesten Version:** https://github.com/Burkhard144/pdf-studio/releases/latest/download/PDF-Studio.apk
+
+Die App enthält alle Bibliotheken und funktioniert auch ohne Internet. Sie kann als Standard-App für PDF-Dateien festgelegt werden und erscheint im „Teilen“-Menü.
+
+Der Ordner `android/` enthält das Android-Gerüst (WebView), `android/app/pdfstudio.keystore` den Signierschlüssel – er muss gleich bleiben, damit Updates über die alte Version installiert werden können.
+
 ## Online-Adresse
 
 Über GitHub Pages: https://burkhard144.github.io/pdf-studio/

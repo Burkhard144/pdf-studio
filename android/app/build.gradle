@@ -1,0 +1,48 @@
+plugins {
+    id 'com.android.application'
+}
+
+def buildNr = (System.getenv('VERSION_CODE') ?: '1') as Integer
+
+android {
+    namespace 'de.burkhard.pdfstudio'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'de.burkhard.pdfstudio'
+        minSdk 24
+        targetSdk 34
+        versionCode buildNr
+        versionName "1." + buildNr
+    }
+
+    signingConfigs {
+        release {
+            storeFile file('pdfstudio.keystore')
+            storePassword 'pdfstudio2026'
+            keyAlias 'pdfstudio'
+            keyPassword 'pdfstudio2026'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    aaptOptions {
+        noCompress 'mjs', 'js', 'html', 'pdf'
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+    implementation 'androidx.core:core:1.13.1'
+}

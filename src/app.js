@@ -10,6 +10,11 @@ const CDN = {
   xlsx: ['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'],
   utif: ['https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js', 'https://unpkg.com/utif@3.1.0/UTIF.js', 'https://cdn.jsdelivr.net/npm/utif@2.0.1/UTIF.js'],
 };
+const IN_APP = !!window.AndroidBridge;
+if (IN_APP) {
+  const L = { pdfjs: 'lib/pdf.min.mjs', pdfjsWorker: 'lib/pdf.worker.min.mjs', pdflib: 'lib/pdf-lib.min.js', fontkit: 'lib/fontkit.umd.min.js', jszip: 'lib/jszip.min.js', mammoth: 'lib/mammoth.browser.min.js', xlsx: 'lib/xlsx.full.min.js', utif: 'lib/UTIF.js' };
+  for (const k in L) CDN[k].unshift(new URL(L[k], location.href).href);
+}
 const libCache = {};
 function loadScript(urls, globalName) {
   if (window[globalName]) return Promise.resolve(window[globalName]);
@@ -84,7 +89,22 @@ function dlCap() {
   return dlCapP;
 }
 setTimeout(dlCap, 0);
+async function androidSave(name, data, mime, mode) {
+  const B = window.AndroidBridge; const buf = data instanceof Uint8Array ? data : new Uint8Array(await new Blob([data]).arrayBuffer());
+  B.beginSave(name, mime || 'application/octet-stream');
+  const CH = 3 * 128 * 1024;
+  for (let i = 0; i < buf.length; i += CH) {
+    const part = buf.subarray(i, i + CH); let s = '';
+    for (let j = 0; j < part.length; j += 0x8000) s += String.fromCharCode.apply(null, part.subarray(j, j + 0x8000));
+    B.saveChunk(btoa(s));
+  }
+  return new Promise(res => {
+    window.__androidSaved = (ok, msg) => { window.__androidSaved = null; toast(ok ? (mode === 'share' ? '✓ Geteilt: ' : '✓ Gespeichert: ') + msg : (msg || 'Speichern abgebrochen')); res(ok); };
+    B.finishSave(mode);
+  });
+}
 async function saveFile(name, data, mime) {
+  if (IN_APP) { if (data instanceof Blob) { mime = mime || data.type; data = new Uint8Array(await data.arrayBuffer()); } return androidSave(name, data, mime, 'save'); }
   if (data instanceof Blob) { mime = mime || data.type; data = new Uint8Array(await data.arrayBuffer()); }
   if (!data || !data.byteLength) { ask('Fehler', '<p>Die Datei ist leer und wurde nicht gespeichert.</p>', [['OK', 1, 'primary']]); return; }
   const blob = new Blob([data], { type: mime || 'application/octet-stream' });
@@ -107,11 +127,11 @@ const cleanName = (n, ext) => { n = String(n || '').trim().replace(/[\\/:*?"<>|\
 async function saveAsDialog(defaultBase, ext, data, mime) {
   if (data instanceof Blob) data = new Uint8Array(await data.arrayBuffer());
   const blob = new Blob([data], { type: mime });
-  const canShare = (() => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([blob], 'x.' + ext, { type: mime })] })); } catch (e) { return false; } })();
-  const hasPicker = !!window.showSaveFilePicker && window.self === window.top;
+  const canShare = IN_APP || (() => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([blob], 'x.' + ext, { type: mime })] })); } catch (e) { return false; } })();
+  const hasPicker = IN_APP || (!!window.showSaveFilePicker && window.self === window.top);
   const size = blob.size > 1048576 ? (blob.size / 1048576).toFixed(2).replace('.', ',') + ' MB' : Math.max(1, Math.round(blob.size / 1024)) + ' KB';
   const btns = [['Abbrechen', null]];
-  if (canShare) btns.push(['📤 Teilen / In Dateien', 'share']);
+  if (canShare) btns.push([IN_APP ? '📤 Teilen' : '📤 Teilen / In Dateien', 'share']);
   btns.push([hasPicker ? '💾 Speichern unter…' : '💾 Speichern', 'save', 'primary']);
   const act = await ask('Speichern unter', `<p>Dateiname (${ext.toUpperCase()}, ${size}):</p>
     <input type="text" id="saveName" value="${esc(defaultBase)}" style="width:100%;height:44px;font-size:16px" autocomplete="off">
@@ -119,6 +139,7 @@ async function saveAsDialog(defaultBase, ext, data, mime) {
     () => { const i = $('#saveName'); i.focus(); i.setSelectionRange(0, i.value.length); });
   if (!act) return;
   const name = cleanName(S._lastSaveName = $('#saveName').value, ext);
+  if (IN_APP) { await androidSave(name, data, mime, act === 'share' ? 'share' : 'save'); return; }
   if (act === 'share') {
     try { await navigator.share({ files: [new File([blob], name, { type: mime })], title: name }); toast('✓ Geteilt: ' + name); } catch (e) { if (e && e.name !== 'AbortError') toast('Teilen nicht möglich'); }
     return;
@@ -1819,7 +1840,7 @@ window.addEventListener('resize', () => { clearTimeout(window.__rz); window.__rz
 
 /* ================= Installierte App: Teilen / Dateien öffnen ================= */
 (async () => {
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && window.self === window.top) {
+  if (!IN_APP && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol) && window.self === window.top) {
     try { await navigator.serviceWorker.register('sw.js', { scope: './' }); } catch (e) { }
   }
   if ('launchQueue' in window) {
@@ -1839,3 +1860,25 @@ window.addEventListener('resize', () => { clearTimeout(window.__rz); window.__rz
     } catch (e) { toast('Geteilte Datei konnte nicht gelesen werden'); }
   }
 })();
+
+/* ================= Android-App: geöffnete/geteilte Dateien, Zurück-Taste ================= */
+if (IN_APP) {
+  window.__androidIncoming = async list => {
+    const files = [];
+    for (const it of list) {
+      try { const r = await fetch(it.url); if (!r.ok) throw new Error(r.status); const b = await r.blob(); files.push(new File([b], it.name || 'datei', { type: it.type || b.type })); }
+      catch (e) { toast('Datei konnte nicht gelesen werden: ' + (it.name || '')); }
+    }
+    if (files.length) handleFiles(files);
+  };
+  window.__androidBack = () => {
+    const open = ['#dlg', '#sigModal'].map(s => $(s)).find(m => m && m.classList.contains('show'));
+    if (open) { if (open.id === 'dlg') { const c = $('#dlgBtns button'); if (c) c.click(); } else closeSig(); return true; }
+    if ($('#menu').classList.contains('show')) { $('#menu').classList.remove('show'); return true; }
+    const ae = document.activeElement; if (ae && ae.dataset && ae.dataset.tk) { ae.blur(); showFieldNav(false); return true; }
+    if (S.sel) { select(null); return true; }
+    if (!$('#view-edit').classList.contains('active')) { showView('edit'); return true; }
+    return false;
+  };
+  try { window.AndroidBridge.ready(); } catch (e) { }
+}
