@@ -1,0 +1,158 @@
+
+<body class="mode-select light">
+<header class="topbar glass">
+  <div class="brand"><div class="logo">PDF</div><span>PDF Studio</span></div>
+  <nav class="tabs">
+    <button class="tab active" data-view="edit">Bearbeiten</button>
+    <button class="tab" data-view="pages">Seiten</button>
+    <button class="tab" data-view="doc">Dokument</button>
+  </nav>
+  <div class="actions">
+    <span class="fname" id="fname"></span>
+    <button class="btn" id="btnOpen" title="Datei öffnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="lbl">Öffnen</span></button>
+    <button class="btn primary" id="btnSave" title="Als PDF speichern unter…"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg><span class="lbl">Speichern unter…</span></button>
+    <button class="btn icon" id="btnTheme" title="Hell / Dunkel">🌙</button>
+    <button class="btn icon" id="btnMenu" title="Mehr">⋯</button>
+  </div>
+</header>
+<div class="menu glass" id="menu">
+  <button data-act="savePdf">💾 PDF speichern unter…</button>
+  <button data-act="exportWord">📝 Als Word (.docx) exportieren</button>
+  <button data-act="toDoc">✏️ Wie Word bearbeiten (Dokument-Modus)</button>
+  <hr>
+  <button data-act="importDoc">📥 Word / Excel / OpenOffice / TXT einlesen</button>
+  <button data-act="appendPdf">➕ Weitere PDF anhängen</button>
+  <button data-act="newPdf">📄 Neues leeres PDF</button>
+  <hr>
+  <button data-act="help">❓ Hilfe</button>
+</div>
+
+<main>
+<!-- ============ BEARBEITEN ============ -->
+<section class="view active" id="view-edit">
+  <div class="toolbar glass" id="tools">
+    <button class="btn tool on" data-tool="select"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3l14 8-6 1.5L10 19z"/></svg>Auswahl</button>
+    <button class="btn tool" data-tool="edittext"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>Text ändern</button>
+    <button class="btn tool" data-tool="addtext"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 6V4h12v2M11 4v16M8 20h6"/><path d="M19 14v6M16 17h6"/></svg>Text +</button>
+    <button class="btn tool" data-tool="field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 10v4"/><path d="M17 3v4M15 5h4"/></svg>Feld +</button>
+    <button class="btn tool" id="btnFill" title="Formular ausfüllen: vergrößern und von Feld zu Feld springen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/><path d="M8 10.5h5M10.5 8v5"/></svg>Ausfüllen</button>
+    <button class="btn tool" data-tool="erase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2" stroke-dasharray="3 2"/><path d="M9 10l6 4M15 10l-6 4"/></svg>Entfernen</button>
+    <button class="btn tool" data-tool="image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg>Bild</button>
+    <button class="btn tool" data-tool="sign"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-6 5-9 6-8s-2 7 0 7 3-5 5-5 1 4 3 4 2-2 4-2"/><path d="M3 21h18"/></svg>Unterschrift</button>
+    <div class="sep"></div>
+    <button class="btn icon" id="btnUndo" title="Rückgängig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+    <button class="btn icon" id="btnRedo" title="Wiederholen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+    <div class="sep"></div>
+    <button class="btn icon" id="zoomOut" title="Verkleinern">−</button>
+    <button class="btn" id="zoomFit" title="Breite einpassen" style="min-width:58px">100%</button>
+    <button class="btn icon" id="zoomIn" title="Vergrößern">+</button>
+  </div>
+  <div class="propbar glass" id="propbar">
+    <label id="pbFontL">Schrift <select id="pbFont"></select></label>
+    <label id="pbSizeL">Größe <input type="number" id="pbSize" min="4" max="200" step="0.5"></label>
+    <label id="pbColorL">Farbe <input type="color" id="pbColor"></label>
+    <button class="btn icon" id="pbBold" title="Fett"><b>F</b></button>
+    <button class="btn icon" id="pbItalic" title="Kursiv"><i style="font-family:serif;font-size:17px">K</i></button>
+    <label id="pbCoverL" title="Farbe der Abdeckung über dem Originaltext">Hintergrund <input type="color" id="pbCover"></label>
+    <label id="pbFillL">Füllung <input type="color" id="pbFill"></label>
+    <button class="btn" id="pbWhite" title="Weiß abdecken">Weiß</button>
+    <button class="btn" id="pbBlack" title="Schwärzen">Schwarz</button>
+    <button class="btn" id="pbMulti" title="Mehrere Zeilen im Feld">↵ Mehrzeilig</button>
+    <button class="btn danger" id="pbDel" title="Löschen">🗑 Löschen</button>
+    <span class="hint" id="pbHint"></span>
+  </div>
+  <div class="scroller" id="editScroller">
+    <div id="pagesWrap"></div>
+  </div>
+</section>
+
+<!-- ============ SEITEN ============ -->
+<section class="view" id="view-pages">
+  <div class="toolbar glass">
+    <button class="btn" id="pgBlank">＋ Leere Seite</button>
+    <button class="btn" id="pgAppend">📎 PDF anhängen</button>
+    <button class="btn" id="pgImage">🖼 Bild als Seite</button>
+    <div class="sep"></div>
+    <button class="btn icon" id="pgUndo" title="Rückgängig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+    <span class="hint">Ziehen am ⠿ zum Umsortieren</span>
+  </div>
+  <div class="scroller"><div id="thumbGrid"></div></div>
+</section>
+
+<!-- ============ DOKUMENT ============ -->
+<section class="view" id="view-doc">
+  <div class="toolbar glass" id="docTools">
+    <button class="btn" id="dImport" title="Word, Excel, OpenOffice, TXT einlesen">📥 Einlesen</button>
+    <button class="btn" id="dFromPdf" title="Text der aktuellen PDF übernehmen">⇦ Aus PDF</button>
+    <button class="btn primary" id="dToPdf" title="Dokument in PDF umwandeln und im Editor öffnen">⇨ In PDF umwandeln</button>
+    <button class="btn" id="dSaveDocx">📝 Word speichern</button>
+    <div class="sep"></div>
+    <select id="dBlock" title="Absatzformat">
+      <option value="P">Standard</option><option value="H1">Überschrift 1</option><option value="H2">Überschrift 2</option><option value="H3">Überschrift 3</option>
+    </select>
+    <select id="dFont" title="Schriftart"></select>
+    <select id="dSize" title="Schriftgröße"></select>
+    <button class="btn icon" data-cmd="bold" title="Fett"><b>F</b></button>
+    <button class="btn icon" data-cmd="italic" title="Kursiv"><i style="font-family:serif;font-size:17px">K</i></button>
+    <button class="btn icon" data-cmd="underline" title="Unterstrichen"><u>U</u></button>
+    <input type="color" id="dColor" value="#111111" title="Schriftfarbe">
+    <div class="sep"></div>
+    <button class="btn icon" data-cmd="justifyLeft" title="Links">⯇</button>
+    <button class="btn icon" data-cmd="justifyCenter" title="Zentriert">≡</button>
+    <button class="btn icon" data-cmd="justifyRight" title="Rechts">⯈</button>
+    <button class="btn icon" data-cmd="insertUnorderedList" title="Aufzählung">•</button>
+    <button class="btn icon" data-cmd="insertOrderedList" title="Nummerierung">1.</button>
+    <div class="sep"></div>
+    <button class="btn" id="dTable" title="Tabelle einfügen">▦ Tabelle</button>
+    <button class="btn" id="dImg" title="Bild einfügen">🖼 Bild</button>
+    <button class="btn" id="dBreak" title="Seitenumbruch">⤓ Umbruch</button>
+    <button class="btn icon" data-cmd="removeFormat" title="Formatierung entfernen">⌫</button>
+    <button class="btn icon" data-cmd="undo" title="Rückgängig">↶</button>
+    <button class="btn icon" data-cmd="redo" title="Wiederholen">↷</button>
+  </div>
+  <div class="scroller" id="docScroller">
+    <div class="a4" id="docPage" contenteditable="true" spellcheck="true"><h1>Neues Dokument</h1><p>Hier kannst du schreiben wie in Word – oder über <b>📥 Einlesen</b> eine Word-, Excel-, OpenOffice- oder Textdatei laden. Mit <b>⇨ In PDF umwandeln</b> wird daraus ein PDF.</p></div>
+  </div>
+</section>
+</main>
+
+<!-- Unterschrift -->
+<div class="modal" id="sigModal">
+  <div class="sheet glass">
+    <h3>✍ Unterschrift</h3>
+    <div class="sigWrap">
+      <canvas id="sigCanvas"></canvas>
+      <div class="base"></div><div class="x">✕</div><div class="pen" id="penBadge">✎ Stift erkannt</div>
+    </div>
+    <div class="sigCtl">
+      <div class="sw on" data-c="#0b2a8a" style="background:#0b2a8a"></div>
+      <div class="sw" data-c="#111111" style="background:#111"></div>
+      <div class="sw" data-c="#7a0f2a" style="background:#7a0f2a"></div>
+      <label class="chk">Stärke <input type="range" id="sigW" min="1" max="8" step="0.5" value="3"></label>
+      <label class="chk"><input type="checkbox" id="sigPenOnly"> Nur Stift (Handballen ignorieren)</label>
+      <label class="chk"><input type="checkbox" id="sigKeep" checked> Merken</label>
+    </div>
+    <div class="btns">
+      <button class="btn" id="sigUndo">↶ Strich</button>
+      <button class="btn" id="sigClear">Leeren</button>
+      <button class="btn" id="sigCancel">Abbrechen</button>
+      <button class="btn primary" id="sigOk">Einfügen</button>
+    </div>
+    <div id="sigSavedWrap"><p style="margin:14px 0 0">Gespeicherte Unterschriften – antippen zum Einfügen:</p><div class="sigList" id="sigList"></div></div>
+  </div>
+</div>
+
+<!-- Dialog -->
+<div class="modal" id="dlg"><div class="sheet glass" style="width:min(480px,100%)"><h3 id="dlgT"></h3><div id="dlgB"></div><div class="btns" id="dlgBtns"></div></div></div>
+
+<div class="busy" id="busy"><div class="glass"><div class="spin"></div><span id="busyT">Bitte warten…</span></div></div>
+<div class="toast glass" id="toast"></div>
+<div class="glass" id="fieldNav"><button class="btn" id="fnPrev">‹ Zurück</button><button class="btn primary" id="fnNext">Weiter ›</button><button class="btn icon" id="fnZoom" title="Auto-Zoom beim Antippen von Feldern">🔍</button><button class="btn" id="fnDone">✓ Fertig</button></div>
+<div class="zoomBadge glass" id="zoomBadge"></div>
+
+<input type="file" id="fOpen" hidden accept=".pdf,.docx,.xlsx,.xls,.ods,.odt,.txt,.csv,.html,.htm,.jpg,.jpeg,.png,.gif,.tif,.tiff,.webp,.bmp,application/pdf,image/*" multiple>
+<input type="file" id="fImg" hidden accept=".jpg,.jpeg,.png,.gif,.tif,.tiff,.webp,.bmp,image/*">
+<input type="file" id="fPdf" hidden accept=".pdf,application/pdf" multiple>
+<input type="file" id="fImport" hidden accept=".docx,.xlsx,.xls,.ods,.odt,.txt,.csv,.html,.htm">
+<input type="file" id="fFont" hidden accept=".ttf,.otf">
+<input type="file" id="fDocImg" hidden accept="image/*,.tif,.tiff">
